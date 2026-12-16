@@ -1,17 +1,15 @@
-"""
-Convert quantized frame-level pitch/amplitude JSON (`val.json`) into a MIDI file
-(`val.midi`) suitable for visual inspection and human-in-the-loop editing in a
-DAW piano roll.
+"""Convert quantized frame-level pitch/amplitude JSON (e.g., val.json / val_raw.json)
+into a 32nd-note-quantized MIDI file suitable for DAW piano-roll inspection.
 
 Musical & physical constraints enforced:
-1. Diatonic pitch-class filter: snaps pitches to the C major scale.
-2. Instrument range: bounds MIDI notes to standard 6-string guitar range
-   (MIDI 40 = E2 to MIDI 88 = E6, matching a 24-fret Strandberg Boden NX 6).
-3. Stepwise / sub-octave leap guardrail: folds any melodic interval exceeding
-   11 semitones by octaves into a C-major pitch within 11 semitones of the
-   preceding pitch so octave-tracking glitches cannot introduce large jumps.
-4. Articulation merging: joins consecutive occurrences of the same MIDI pitch
-   into a single sustained note until a different pitch (or rest) occurs.
+1. 32nd-note grid quantization: snaps `beat_120bpm` to 0.125-beat steps
+   (8 steps/beat, 32 steps/bar at 120 BPM in 4/4).
+2. Rest stacking: consecutive non-sounding frames accumulate into one silent
+   gap (delta ticks) before the next note.
+3. Articulation merging: consecutive frames with the same pitch merge into one
+   sustained note with added duration.
+4. Diatonic pitch-class filter, guitar range (MIDI 40..88), and <=11-semitone
+   leap guardrail in C major.
 """
 
 import argparse
@@ -19,9 +17,12 @@ import json
 from mido import Message, MetaMessage, MidiFile, MidiTrack, bpm2tempo
 from music21 import pitch as m21_pitch, scale as m21_scale
 
-MIN_GUITAR_MIDI = 40      # E2 (low E open string)
-MAX_GUITAR_MIDI = 88      # E6 (24th fret on high E string)
-MAX_LEAP_SEMITONES = 11   # Strict cap: no melodic leap > 11 semitones
+MIN_GUITAR_MIDI = 40          # E2 (low E open string)
+MAX_GUITAR_MIDI = 88          # E6 (24th fret on high E string)
+MAX_LEAP_SEMITONES = 11       # Strict cap: no melodic leap > 11 semitones
+SUBDIVISIONS_PER_BEAT = 8     # 32nd notes in 4/4 time (0.125 beats/step)
+STEP_BEATS = 1.0 / SUBDIVISIONS_PER_BEAT
+
 C_MAJOR_SCALE = m21_scale.MajorScale("C")
 C_MAJOR_PCS = {p.pitchClass for p in C_MAJOR_SCALE.getPitches("C1", "C8")}
 
@@ -66,7 +67,6 @@ def _fold_into_max_interval(
     if abs(snapped - anchor_midi) <= max_semitones:
         return snapped
 
-    # Fallback: pick nearest C-major note in range within `max_semitones` of anchor
     lo = max(min_midi, anchor_midi - max_semitones)
     hi = min(max_midi, anchor_midi + max_semitones)
     in_window = [
@@ -99,27 +99,97 @@ def _sanitize_note_sequence(raw_notes):
 
         if sanitized and sanitized[-1][2] == p:
             prev_start, prev_end, prev_p, prev_vel = sanitized[-1]
-            sanitized[-1] = (
-                prev_start,
-                max(prev_end, end_tick),
-                prev_p,
-                max(prev_vel, vel),
-            )
-        else:
-            sanitized.append((start_tick, end_tick, p, vel))
+            # Merge adjacent same-pitch notes (including across 0-gap boundaries)
+            if start_tick <= prev_end:
+                sanitized[-1] = (
+                    prev_start,
+                    max(prev_end, end_tick),
+                    prev_p,
+                    max(prev_vel, vel),
+                )
+                prev_pitch = p
+                continue
 
+        sanitized.append((start_tick, end_tick, p, vel))
         prev_pitch = p
 
     return sanitized
 
 
+def _extract_raw_notes(frames, ticks_per_beat, step_ticks):
+    """Quantize frames to 32nd-note steps, stack rests, and merge same-pitch runs."""
+    raw_notes = []
+    active = None       # (pitch, vel, start_step, end_step)
+    rest_steps = 0
+    last_end_step = 0
+
+    def flush_active():
+        nonlocal active, last_end_step
+        if active is not None:
+            pitch_int, vel, start_step, end_step = active
+            if end_step > start_step:
+                raw_notes.append(
+                    (start_step * step_ticks, end_step * step_ticks, pitch_int, vel)
+                )
+                last_end_step = max(last_end_step, end_step)
+            active = None
+
+    for idx, fr in enumerate(frames):
+        beat = float(fr.get("beat_120bpm", idx * STEP_BEATS))
+        step_idx = max(0, int(round(beat * SUBDIVISIONS_PER_BEAT)))
+
+        pitch = fr.get("midi_note")
+        amp_val = fr.get("amp_128")
+        amp_int = int(amp_val) if amp_val is not None else 80
+        is_sounding = pitch is not None and amp_int > 0
+
+        if not is_sounding:
+            # Stack consecutive rests into a single duration gap
+            if active is not None:
+                flush_active()
+            rest_steps = max(rest_steps, step_idx - last_end_step)
+            continue
+
+        pitch_int = int(pitch)
+        vel = int(max(1, min(127, amp_int)))
+        next_end_step = step_idx + 1
+
+        if active is None:
+            # Start after any stacked rest gap (honoring explicit beat_120bpm position)
+            start_step = max(step_idx, last_end_step + rest_steps)
+            active = (pitch_int, vel, start_step, max(start_step + 1, next_end_step))
+            rest_steps = 0
+        elif active[0] == pitch_int and rest_steps == 0 and step_idx <= active[3]:
+            # Same consecutive MIDI pitch with no intervening rest: extend duration
+            active = (
+                active[0],
+                max(active[1], vel),
+                active[2],
+                max(active[3], next_end_step),
+            )
+        else:
+            flush_active()
+            start_step = max(step_idx, last_end_step + rest_steps)
+            active = (pitch_int, vel, start_step, max(start_step + 1, next_end_step))
+            rest_steps = 0
+
+    flush_active()
+    return raw_notes
+
+
 def val_json_to_midi(in_json="val.json", out_midi="val.midi", ticks_per_beat=480):
-    """Read `in_json` frames and write a sanitized MIDI file to `out_midi`."""
+    """Read `in_json` frames and write a 32nd-note-quantized MIDI file to `out_midi`."""
     with open(in_json, "r", encoding="utf-8") as f:
         data = json.load(f)
 
     bpm = float(data.get("bpm", 120.0) or 120.0)
     frames = data.get("frames", [])
+
+    if ticks_per_beat % SUBDIVISIONS_PER_BEAT != 0:
+        raise ValueError(
+            f"ticks_per_beat ({ticks_per_beat}) must be divisible by {SUBDIVISIONS_PER_BEAT}."
+        )
+    step_ticks = ticks_per_beat // SUBDIVISIONS_PER_BEAT  # 60 ticks at 480 TPB
 
     mid = MidiFile(ticks_per_beat=ticks_per_beat)
     tempo_track = MidiTrack()
@@ -129,39 +199,9 @@ def val_json_to_midi(in_json="val.json", out_midi="val.midi", ticks_per_beat=480
     tempo_track.append(MetaMessage("set_tempo", tempo=bpm2tempo(bpm), time=0))
     note_track.append(Message("program_change", program=0, time=0))
 
-    raw_notes = []
-    active = None  # (pitch, vel, start_tick)
-    last_tick = 0
-
-    for idx, fr in enumerate(frames):
-        beat = float(fr.get("beat_120bpm", idx * 0.125))
-        tick = max(0, int(round(beat * ticks_per_beat)))
-        pitch = fr.get("midi_note")
-        vel = int(max(1, min(127, fr.get("amp_128") or 80)))
-
-        if pitch is None:
-            if active is not None and tick > active[2]:
-                raw_notes.append((active[2], tick, active[0], active[1]))
-                active = None
-        else:
-            pitch = int(pitch)
-            if active is None:
-                active = (pitch, vel, tick)
-            elif active[0] != pitch:
-                if tick > active[2]:
-                    raw_notes.append((active[2], tick, active[0], active[1]))
-                active = (pitch, vel, tick)
-            else:
-                active = (active[0], max(active[1], vel), active[2])
-
-        last_tick = max(last_tick, tick)
-
-    if active is not None:
-        end_tick = max(
-            active[2] + ticks_per_beat // 8, last_tick + ticks_per_beat // 8
-        )
-        raw_notes.append((active[2], end_tick, active[0], active[1]))
-
+    raw_notes = _extract_raw_notes(
+        frames, ticks_per_beat=ticks_per_beat, step_ticks=step_ticks
+    )
     notes = _sanitize_note_sequence(raw_notes)
 
     events = []
@@ -178,16 +218,14 @@ def val_json_to_midi(in_json="val.json", out_midi="val.midi", ticks_per_beat=480
         cur_tick = tick
 
     mid.save(out_midi)
-    print(f"Wrote {len(notes)} notes @ {bpm} BPM -> {out_midi}")
+    print(f"Wrote {len(notes)} notes @ {bpm} BPM (32nd grid) -> {out_midi}")
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(
-        description="Convert pitch-tracked JSON frames to a sanitized MIDI file."
+        description="Convert pitch-tracked JSON frames to a 32nd-note-quantized MIDI file."
     )
     p.add_argument("--in-json", default="val.json", help="Input JSON path")
     p.add_argument("--out-midi", default="val.midi", help="Output MIDI path")
     args = p.parse_args()
     val_json_to_midi(args.in_json, args.out_midi)
-
-# !python val_json_to_midi.py --in-json val.json --out-midi val.midi
