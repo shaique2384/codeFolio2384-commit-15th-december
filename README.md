@@ -38,13 +38,12 @@ See [`python_projects/README.md`](python_projects/README.md) for full details:
 - **`2.aestheticsOfThrift.py`** — L-system composition study in `music21` drawing on Catherine Dee's *"aesthetic of thrift"* in landscape design. Uses context-free and context-sensitive rewrite rules to pair a `C4`–`C7` melody (with 16th-note chromatic embellishments) against strictly diatonic `C`-major four-note closed chord cells in `C2`–`C4` across eight `4/4` measures.
   - Rendered score & audio: [`2.aesthetics_of_thrift-time_from_epoch.pdf`](python_projects/2.aesthetics_of_thrift-time_from_epoch.pdf) | [`2.aesthetics_of_thrift-time_from_epoch.wav`](python_projects/2.aesthetics_of_thrift-time_from_epoch.wav)
 
-### `pure_data_projects/` & `paperCaeneus-timeFromEpoch/`
+### `pure_data_projects/`
 See [`pure_data_projects/README.md`](pure_data_projects/README.md) for full details:
 - **`pantheon57.pd`**, [`pantheon57.pdf`](pure_data_projects/pantheon57.pdf), [`pantheon57.wav`](pure_data_projects/pantheon57.wav), & [`pantheon57.mp4`](pure_data_projects/pantheon57.mp4) — Pure Data / PlugData generative polymeter (`% 5` / `% 14`) and dual-cycle synthesis patch, documentation, and audio/video realizations.
-- **`drumSoloKaspi.pd`**, [`drumSoloKaspi.pdf`](pure_data_projects/drumSoloKaspi.pdf), & [`drumSoloKaspi.mp4`](pure_data_projects/drumSoloKaspi.mp4) — Pure Data / PlugData 16-step modular hybrid sequencer and synthesis/effects patch, paired with 25 drum stem assets (`kick`, `snare`, `toms`, `CL`/`O` hi-hats).
-- **`paperCaeneus.pd`** & [`paperCaeneus.pdf`](pure_data_projects/paperCaeneus.pdf) — Pure Data (`Gem`) audiovisual patch and documentation linking stereo audio playback (`pantheon57.wav`), `metro 120` array/delay sampling, and real-time 3D transformations (`colorRGB`, `scaleXYZ`, `rotateXYZ`, `cube`).
+- **`drumSoloKaspi.pd`**, [`drumSoloKaspi.pdf`](pure_data_projects/drumSoloKaspi.pdf), & [`drumSoloKaspi.mp4`](pure_data_projects/drumSoloKaspi.mp4) — Pure Data / PlugData 16-step modular hybrid sequencer and synthesis/effects patch, paired with 25 drum stem assets (`*_BANDLAB.wav`: `kick`, `snare`, `toms`, `CL`/`O` hi-hats).
+- **`paperCaeneus.pd`**, [`paperCaeneus.pdf`](pure_data_projects/paperCaeneus.pdf), & [`paperCaeneus.mp4`](pure_data_projects/paperCaeneus.mp4) — Pure Data (`Gem`) audiovisual patch, documentation, and video realization linking stereo audio playback (`pantheon57.wav`), `metro 120` array/delay sampling, and real-time 3D transformations (`colorRGB`, `scaleXYZ`, `rotateXYZ`, `cube`).
 - **`melody.pd`** & [`soloingCorea.mp4`](pure_data_projects/soloingCorea.mp4) — Pure Data melodic/synthesis patch and companion video realization.
-- **`paperCaeneus-timeFromEpoch/`** — Companion epoch-stamped variation/archive assets for *Paper Caeneus*.
 
 ### `LACM_projects/`
 See [`LACM_projects/README.md`](LACM_projects/README.md) for full details:
@@ -53,7 +52,7 @@ See [`LACM_projects/README.md`](LACM_projects/README.md) for full details:
 - **`Thesis_Recital_Charts/`** — Seven jazz-fusion charts prepared for my M.Mus. thesis recital (*"1. 500_Miles_High shaique Final.pdf"*, *"2. Birds of Fire Final.pdf"*, *"3. Proto Cosmos Lead Sheet.pdf"*, *"4. Flamenco Sketches.pdf"*, *"5. Nardis Final.pdf"*, *"6. Every Body_s Party Final.pdf"*, *"7. Bright Size Life.pdf"*).
 - **`heNamazi_Mitch_Forman_on_piano/`** — Rearrangement lead sheet (`He_Namaji_Lead_Sheet.pdf`), WAV mix (`He_Namaji_rearrange.wav`), and performance video (`heNamzi.mp4`) of Kazi Nazrul Islam's *"He Namaji"*, featuring **Mitchell Forman** on piano.
 - **`voyager2_maidenVoyage_implementation_project/`** — Original 56-measure quartet composition (*Voyager 2 — Event Horizon*, `voyager2.pdf`, `voyager2.mp3`, `voyager2.mp4`) inspired by Herbie Hancock's *"Maiden Voyage"*.
-- **`String_Quartet_in_F_Lydian/`** — Original 16-measure contrapuntal string quartet score (`String_Quartet_in_F_Lydian.pdf`, `.musicxml`, `.mp3`).
+- **`String_Quartet_in_F_Lydian/`** — Original 16-measure contrapuntal string quartet score (`String Quartet in F Lydian.pdf`, `.musicxml`, `.mp3`).
 
 ## Tools & Environment
 - **Python & ML / Audio / Video:** `music21`, `mido`, `NumPy`, `SciPy`, `SoundFile`, `PyTorch`, `Practical-RIFE`, `FFmpeg`, Jupyter Notebook, MuseScore, REAPER ReaScript
