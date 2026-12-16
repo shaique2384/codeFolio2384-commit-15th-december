@@ -1,16 +1,16 @@
-# `soloingShaiquegpt_model(UPDATED)`
+# `soloingShaique_gpt_model_UPDATED`
 
 An end-to-end audio-to-MIDI feature extraction and GPT-style sequence modeling pipeline for expressive solo guitar improvisation.
 
-> **Datasets, Feature JSONs & Trained Weights (Cloudflare R2)**  
-> Because frame-level feature JSONs and model checkpoints exceed GitHub's file size limits, processed artifacts are served via Cloudflare R2 (`soloingshaique-files`) through a Cloudflare Worker proxy (`https://soloingshaique-files.shaique2384.workers.dev/<object_name>`) with `Last-Modified` and `ETag` headers stripped and `Content-Disposition: attachment` set on responses.  
-> **Privacy Note:** Raw 48 kHz audio stems (`train.wav` and `val.wav`) are **not** hosted on R2 or included in public downloads to protect underlying recordings and royalty rights.
+> **Datasets, Feature JSONs & Trained Weights (Google Drive)**  
+> Because large JSON feature files, token datasets, and PyTorch model checkpoints exceed GitHub's **100 MB per-file limit**, those processed artifacts, inference outputs, and training logs are excluded from this repository and shared via Google Drive (`soloingShaique_gpt_model_UPDATED` folder). *(Google Drive share link to be inserted here.)*  
+> **Privacy Note:** Raw 48 kHz audio stems (`train.wav` and `val.wav`) are **not** included in public downloads to protect underlying recordings and royalty rights.
 
 ---
 
 ## Project Overview
 
-This sub-repository contains the Python scripts, notebooks, MIDI files, and validation data used to extract symbolic and expressive performance features from solo guitar audio and train autoregressive transformer models in two stages:
+This sub-repository contains the Python scripts and MIDI reference files used to extract symbolic and expressive performance features from solo guitar audio and train autoregressive transformer models in two stages:
 
 1. **Audio-to-MIDI Feature Extraction (`solo_stem_to_midi_quantized&unquantized_120BPM.py`)**
    - Processes **48 kHz mono** solo stems (isolated via Demucs, centered in the key of **C**, aligned around a **120 BPM** grid, filtered with ~70 Hz high-pass / 15 kHz low-pass, manually cleaned/crossfaded, and limited at a `-3 dB` ceiling).
@@ -27,64 +27,19 @@ This sub-repository contains the Python scripts, notebooks, MIDI files, and vali
 
 | File | Role |
 | :--- | :--- |
-| `README.md` | Sub-repository documentation, pipeline overview, and R2 artifact links |
-| `solo_stem_to_midi_quantized&unquantized_120BPM.py` | 48 kHz mono WAV $\rightarrow$ quantized & unquantized MIDI/amplitude JSON feature extractor (`NumPy`, `SciPy`, `SoundFile`) |
-| `train_melody_generator_from_quantize...` | Training script & notebook for Stage 1 (120 BPM grid-quantized melody GPT) |
-| `trained_melody_generator_from_quantized_midi.py` | Inference & generation script using the trained Stage 1 checkpoint |
+| `README.md` | Sub-repository documentation, pipeline overview, and Google Drive artifact notes |
 | `export_melody_generator_tokens.py` | Tokenizes and exports generated Stage 1 quantized sequences |
 | `json_to_midi.py` | Converts JSON note/frame predictions into standard `.mid` files |
-| `val_midi_to_json.py` | Converts validation MIDI data into JSON format for evaluation/processing |
-| `val_json_to_midi.py` | Converts processed validation JSON data back into MIDI format |
 | `live_solo_watcher.py` | Live inference watcher for real-time solo response generation |
 | `reaper_trading_trigger.py` | REAPER DAW integration trigger for automated call-and-response trading |
+| `solo_stem_to_midi_quantized&unquantized_120BPM.py` | 48 kHz mono WAV → quantized & unquantized MIDI/amplitude JSON feature extractor (`NumPy`, `SciPy`, `SoundFile`) |
 | `train.midi` | Training set MIDI reference file |
+| `train_melody_generator_from_quantized_midi.py` | Training script for Stage 1 (120 BPM grid-quantized melody GPT) |
+| `trained_melody_generator_from_quantized_midi.py` | Inference & generation script using the trained Stage 1 checkpoint |
 | `val.midi` | Validation set MIDI reference file |
-| `val.json` | Cleaned validation set feature JSON |
-| `val_raw.json` | Raw/unfiltered validation set feature JSON |
-| `hello.py` | Environment / quick sanity check script |
+| `val_json_to_midi.py` | Converts processed validation JSON data back into MIDI format |
+| `val_midi_to_json.py` | Converts validation MIDI data into JSON format for evaluation/processing |
 
 ---
 
-## Quickstart
-
-1. **Download the checkpoints and datasets** via `curl` (or the direct links below) into your local working directory:
-   ```bash
-   curl -fsSL "[https://soloingshaique-files.shaique2384.workers.dev/solo_bot_c_8m_2buf.pt](https://soloingshaique-files.shaique2384.workers.dev/solo_bot_c_8m_2buf.pt)" -o solo_bot_c_8m_2buf.pt
-   curl -fsSL "[https://soloingshaique-files.shaique2384.workers.dev/unquantizer_c_8m_2buf.pt](https://soloingshaique-files.shaique2384.workers.dev/unquantizer_c_8m_2buf.pt)" -o unquantizer_c_8m_2buf.pt
-   curl -fsSL "[https://soloingshaique-files.shaique2384.workers.dev/val.json](https://soloingshaique-files.shaique2384.workers.dev/val.json)" -o val.json
-
- * Install dependencies:
-   pip install numpy scipy soundfile torch
-
-Model Checkpoints, Datasets & Artifacts
-Core Checkpoints
- * Solo Bot Checkpoint (solo_bot_c_8m_2buf.pt): Download
- * Unquantizer Checkpoint (unquantizer_c_8m_2buf.pt): Download
-Datasets & Token Files
- * JSON Splits:
-   * train.json: Download
-   * unquantized_train.json: Download
-   * val.json: Download
-   * val_nonsilent.json: Download
-   * unquantized_val.json: Download
- * Token Files:
-   * train_tokens.txt: Download
-   * quantized_train_x_token.txt: Download
-   * unquantized_train_token.txt: Download
-   * val_tokens.txt: Download
-   * quantized_val_x_token.txt: Download
-   * unquantized_val_token.txt: Download
-Inference, MIDI Outputs & Logs
- * JSON & Trigger Outputs:
-   * live_melody_out.json: Download
-   * live_melody_quantized.json: Download
-   * live_unquantized_out.json: Download
-   * unquantized_val_out.json: Download
-   * live_trade_trigger.json: Download
- * MIDI Outputs:
-   * live_response_out.mid: Download
-   * unquantized_val_out.mid: Download
- * Training Logs:
-   * tmux_train_log.txt: Download
-   * tmux_unquantizer_25k_log.txt: Download
-
+**Download the checkpoints and datasets** from the shared Google Drive folder into your local working directory 
