@@ -13,7 +13,7 @@ Algorithmic composition studies and symbolic music generation scripts built in P
 - **`1.soloing_corea-time_from_epoch.wav`** — Rendered audio realization of the study.
 
 ### `2.aestheticsOfThrift` — L-System Grammar & Diatonic Harmony Study
-- **`2.aestheticsOfThrift.py`** — L-system composition study in `music21` drawing on Catherine Dee's *"aesthetic of thrift"* in landscape design. Uses context-free and context-sensitive rewrite rules to pair a `C4`–`C7` melody (with 16th-note chromatic embellishments) against strictly diatonic `C`-major four-note closed chord cells in `C2`–`C4` across eight `4/4` measures.
+- **`2.aestheticsOfThrift.py`** — L-system composition study in `music21` drawing on Catherine Dee's *"aesthetic of thrift"* in landscape design. Uses context-free and context-sensitive rewrite rules to pair a `C4`–`C7` melody (with 16th-note chromatic embellishments) against strictly diatonic `C`-major four-note closed chord cells in `C2`–`C4` across eight `4/4` measures. *(Note: This script acts as the execution source that outputs the `2.aesthetics_of_thrift-time_from_epoch` PDF and WAV outputs).* 
 - **`2.aesthetics_of_thrift-time_from_epoch.pdf`** — Engraved musical score rendered from the generated `music21` stream.
 - **`2.aesthetics_of_thrift-time_from_epoch.wav`** — Rendered audio realization of the study.
 

@@ -21,14 +21,14 @@ Real-time audio synthesis, polymetric sequencing, spatial effects, and audio-rea
   - Snare: `snare_01_BANDLAB.wav` – `snare_05_BANDLAB.wav`
   - Toms: `toms_01_BANDLAB.wav` – `toms_05_BANDLAB.wav`
 
-### `paperCaeneus` — Audio-Driven 3D Geometry & Spatial Delay (`Gem`)
-- **`paperCaeneus.pd`** — Pure Data (`Gem`) audiovisual patch routing stereo audio playback (`readsf~ 2` loading `pantheon57.wav`), `metro 120` buffer sampling (`tabwrite~` / `snapshot~`), and multi-tap `delay~` lines into scaled control streams driving `colorRGB`, `scaleXYZ`, `rotateXYZ`, and `cube` primitives.
-- **`paperCaeneus.pdf`** — Technical documentation outlining the audio/visual signal flow, control-rate scaling ranges, and `Gem` lifecycle safeguards.
+### `paperCaeneus` — Audio-Driven 3D Geometry, Gemini Twin Recursion & Spatial Delay (`Gem`)
+- **`paperCaeneus.pd`** — Pure Data (`Gem`) audiovisual patch framed around Ovid's Caeneus, the Gemini twin threshold, and recursive *anima*/*animus* reflection. It routes stereo audio playback (`readsf~ 2` loading `pantheon57.wav`), `metro 120` buffer sampling (`tabwrite~` / `snapshot~`), and multi-tap `delay~` lines into two phase-shifted `gemhead` geometry chains (`draw line` wireframe vs. solid `cube` with `colorRGB`, `scaleXYZ`, and `rotateXYZ`) driven by the same music and clock.
+- **`paperCaeneus.pdf`** — Technical documentation outlining the mythopoetic framing, audio/visual signal flow, control-rate scaling ranges, and `Gem` lifecycle safeguards.
 - **`paperCaeneus.mp4`** — Video realization of the `Gem` audiovisual patch.
 
 ### Additional Patches & Media
 - **`melody.pd`** — Object/patch used to generate melody for `drumSoloKaspi.pd`.
-- **`soloingCorea.mp4`** — Video realization accompanying the `1.soloingCorea.py` algorithmic study.
+- **`soloingCorea.mp4`** — Video realization accompanying the `1.soloingCorea.py` algorithmic study. *(Note: This video file is physically located in the `pure_data_projects/` directory as it represents the acoustic output of the `music21` MIDI sequence routed directly through Pure Data).*
 
 ## Environment & Dependencies
 - **Pure Data** (Vanilla / Purr Data) | **PlugData**

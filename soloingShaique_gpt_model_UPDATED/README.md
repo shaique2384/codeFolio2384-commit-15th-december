@@ -1,5 +1,3 @@
-your live REAPER call-and-response pipeline, and the Google Drive archive link:
-markdown
 # `soloingShaique_gpt_model_UPDATED`
 
 An end-to-end audio-to-MIDI feature extraction, run-length tokenized GPT sequence modeling, and live REAPER DAW call-and-response improvisation pipeline in the key of **C** at **120 BPM**.
@@ -12,7 +10,7 @@ An end-to-end audio-to-MIDI feature extraction, run-length tokenized GPT sequenc
 
 ---
 
-## Project Overview
+## **Project Overview**
 
 This repository implements a real-time **16-measure trading cycle** (`8m` Human Solo → `6m` Analysis + `2m` Compute Buffer → `8m` Model Playback) at **120 BPM** in **4/4 time**:
 
@@ -32,7 +30,7 @@ This repository implements a real-time **16-measure trading cycle** (`8m` Human 
 
 ---
 
-## Repository Structure
+## **Repository Structure**
 
 | File | Role |
 | :--- | :--- |
@@ -51,60 +49,72 @@ This repository implements a real-time **16-measure trading cycle** (`8m` Human 
 
 ---
 
-## Quickstart
+## **Quickstart**
 
 ### 1. Environment & Artifacts
 1. Install Python dependencies:
-   ```bash
-   pip install numpy scipy soundfile torch
-Use code with caution.
-2. Download solo_bot_c_8m_2buf_v2.pt (and train.json / val.json if training or evaluating) from the Google Drive Folder into your working directory.
+    ```bash
+    pip install numpy scipy soundfile torch
+    ```
+2. Download `solo_bot_c_8m_2buf_v2.pt` (and `train.json` / `val.json` if training or evaluating) from the Google Drive Folder into the local working directory.
 
-2. Training & Token Export
+## **Training & Token Export**
+   - Train from scratch or resume:
+      ```bash
+      PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python train_melody_generator_from_quantized_midi.py \
+        -train_tokens train.json \
+        -val_tokens val.json \
+        -ckpt solo_bot_c_8m_2buf_v2.pt \
+        -batch_size 64 \
+        -block_size 128 \
+        -max_iters 100000 \
+        -max_hours 6.0 \
+        -warmup_steps 1000 \
+        -eval_every 1000 \
+        -save_every 2500
+      ```
+   - Export `.txt` token streams (optional):
+      ```bash
+      python export_melody_generator_tokens.py -train_json train.json -val_json val.json
+      ```
 
-• Train from scratch or resume:
+## **Offline Generation Test**
+
 ```bash
-PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python train_melody_generator_from_quantized_midi.py \
-  -train_tokens train.json \
-  -val_tokens val.json \
-  -ckpt solo_bot_c_8m_2buf_v2.pt \
-  -batch_size 64 \
-  -block_size 128 \
-  -max_iters 100000 \
-  -max_hours 6.0 \
-  -warmup_steps 1000 \
-  -eval_every 1000 \
-  -save_every 2500
-```
-• Export .txt token streams (optional):bash
-python export_melody_generator_tokens.py -train_json train.json -val_json val.json
-Use code with caution.
-
-3. Offline Generation Test
-
-bash
 python trained_melody_generator_from_quantized_midi.py \
   -ckpt solo_bot_c_8m_2buf_v2.pt \
   -in_json val.json \
   -out_json generated_melody_q.json \
   --scale-vel-127
-Use code with caution.
+```
 
-4. Live REAPER Trading Setup
+## **Live REAPER Trading Setup**
 
-1. Start the GPU watcher in a terminal (tmux):bash
+1. Start the GPU watcher in a terminal (tmux):
+```bash
 SOLO_BOT_BASE_DIR="/path/to/soloingShaique_gpt_model_UPDATED" \
 python live_solo_watcher.py
-Use code with caution.
+```
 2. In REAPER (set to 120 BPM, 4/4):
-	• Track 1: Arm for MIDI recording (I_RECARM enabled) for your human solo input.
+	• Track 1: Arm for MIDI recording (I_RECARM enabled) for the human solo input.
 	• Track 2: Load a software instrument (e.g., ReaSynth) to receive generated .mid responses.
-	• Load and run reaper_trading_trigger.py via Actions → ReaScript.
+	• Load and select run and close reaper_trading_trigger.py via Actions → ReaScript.
 3. Press Record/Play from Measure 1: solo across Measures 1–6, pause/wrap up through the Measure 7–8 compute buffer, and hear the model answer on Track 2 at Measure 9.
 
-Hosted Google Drive Artifacts
+## **Hosted Google Drive Artifacts**
 
-All large files are available in the Google Drive Archive:
-• Model Checkpoint: solo_bot_c_8m_2buf_v2.pt (364.3 MB, sdpa_dur_v2 weights)
-• Datasets & Reference MIDI: train.json (282.1 MB), train_raw.json (202.2 MB), train.midi (388 KB), val.json (29.6 MB), val_raw.json (21.2 MB), val.midi (45 KB)
-• Scripts & Logs: train_session_100k.txt, train_melody_generator_from_quantized_midi.py, trained_melody_generator_from_quantized_midi.py, export_melody_generator_tokens.py, live_solo_watcher.py, reaper_trading_trigger.py, json_to_midi.py, val_midi_to_json.py, val_json_to_midi.py, solo_stem_to_midi_quantizedORunquantized_120BPM.py
+All large files are available in the [Google Drive Archive](https://drive.google.com/drive/folders/1Bql5U7FHLZCbUVh6wDdh0LZ1XJRRoKCa?usp=sharing):
+- Model Checkpoint: `solo_bot_c_8m_2buf_v2.pt` (364.3 MB, sdpa_dur_v2 weights)
+- Datasets & Reference MIDI: `train.json` (282.1 MB), `train_raw.json` (202.2 MB), `train.midi` (388 KB), `val.json` (29.6 MB), `val_raw.json` (21.2 MB), `val.midi` (45 KB)
+- Scripts & Logs:
+  ```
+  train_session_100k.txt, train_melody_generator_from_quantized_midi.py,
+  trained_melody_generator_from_quantized_midi.py,
+  export_melody_generator_tokens.py,
+  live_solo_watcher.py,
+  reaper_trading_trigger.py,
+  json_to_midi.py,
+  val_midi_to_json.py,
+  val_json_to_midi.py,
+  solo_stem_to_midi_quantizedORunquantized_120BPM.py
+  ```
