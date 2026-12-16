@@ -1,0 +1,16 @@
+
+# Large files (>100MB GitHub limit) & Blender backups
+*.blend1
+brickDance/brickDance.blend
+soloingShaiquegpt_model(UPDATED)/train.json
+soloingShaique_gpt_model/train.json
+soloingShaiquegpt_model(UPDATED)/train_raw.json
+soloingShaique_gpt_model/train_raw.json
+
+# Large local files (>100MB GitHub limit)
+*.blend
+*.blend1
+soloingShaiquegpt_model(UPDATED)/train.json
+soloingShaiquegpt_model(UPDATED)/train_raw.json
+soloingShaique_gpt_model/train.json
+soloingShaique_gpt_model/train_raw.json
