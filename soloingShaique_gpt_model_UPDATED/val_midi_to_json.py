@@ -1,35 +1,52 @@
 """Sync a manually edited or quantized MIDI file back into a frame-level JSON
 (such as val.json / val_raw.json) while preserving metadata and guarding
 against beat-alignment mismatches.
+
+Uses `mido` directly to parse delta ticks into beats so `music21` cannot
+collapse or shift offsets on long MIDI files.
 """
 
 import argparse
 import bisect
 import copy
 import json
-from music21 import converter, pitch as m21_pitch
+from mido import MidiFile
 
 EPS = 1e-5
 DEFAULT_STEP_BEATS = 0.125  # 32nd-note grid at 120 BPM in 4/4
 
 
 def extract_notes_beats(midi_path):
-    """Parse a MIDI file with music21 and return sorted `(start_beat, end_beat, midi_note, vel)`."""
-    score = converter.parse(midi_path)
+    """Parse a MIDI file with mido and return sorted `(start_beat, end_beat, midi_note, vel)`."""
+    mid = MidiFile(midi_path)
+    tpb = max(1, int(mid.ticks_per_beat))
     notes = []
 
-    for elem in score.recurse().notes:
-        raw_vel = getattr(elem.volume, "velocity", None)
-        vel = int(max(1, min(127, raw_vel if raw_vel is not None else 80)))
-        start_b = float(elem.offset)
-        end_b = start_b + max(0.0, float(elem.quarterLength))
+    for track in mid.tracks:
+        cur_tick = 0
+        # Map midi_note -> list of (start_tick, vel) stacks for overlapping/legato safety
+        active = {}
 
-        if elem.isChord:
-            for p in elem.pitches:
-                notes.append((start_b, end_b, int(p.midi), vel))
-        else:
-            p_obj = elem.pitch if hasattr(elem, "pitch") else m21_pitch.Pitch(elem.midi)
-            notes.append((start_b, end_b, int(p_obj.midi), vel))
+        for msg in track:
+            cur_tick += int(msg.time)
+
+            if msg.type == "note_on" and msg.velocity > 0:
+                active.setdefault(int(msg.note), []).append((cur_tick, int(msg.velocity)))
+            elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
+                note_num = int(msg.note)
+                stack = active.get(note_num)
+                if stack:
+                    start_tick, vel = stack.pop(0)
+                    if not stack:
+                        del active[note_num]
+                    end_tick = max(start_tick + 1, cur_tick)
+                    notes.append((start_tick / tpb, end_tick / tpb, note_num, vel))
+
+        # Close any unclosed notes at track end
+        for note_num, stack in active.items():
+            for start_tick, vel in stack:
+                end_tick = max(start_tick + 1, cur_tick)
+                notes.append((start_tick / tpb, end_tick / tpb, note_num, vel))
 
     notes.sort(key=lambda item: (item[0], item[1], item[2]))
     return notes
