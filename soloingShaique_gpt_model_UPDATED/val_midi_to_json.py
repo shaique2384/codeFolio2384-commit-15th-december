@@ -219,3 +219,16 @@ if __name__ == "__main__":
     )
 
 # !python val_midi_to_json.py --base-json val_raw.json --in-midi val.midi --out-json val.json --gap-mode rest
+'''
+!python -c '
+import json
+with open("val.json", encoding="utf-8") as f:
+    d = json.load(f)
+frames = d["frames"]
+active = [fr for fr in frames if fr.get("midi_note") is not None]
+bad_midi = [fr["midi_note"] for fr in active if not (0 <= fr["midi_note"] <= 127)]
+bad_amp = [fr["amp_128"] for fr in active if int(fr.get("amp_128") or 0) <= 0]
+tail_null = sum(1 for fr in frames[-32:] if fr.get("midi_note") is None and int(fr.get("amp_128") or 0) == 0)
+print(f"frames={len(frames)} active={len(active)} bad_midi={len(bad_midi)} bad_amp={len(bad_amp)} tail32_rest={tail_null}/32")
+'
+'''
