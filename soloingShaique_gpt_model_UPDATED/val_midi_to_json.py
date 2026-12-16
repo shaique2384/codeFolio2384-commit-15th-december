@@ -1,6 +1,6 @@
 """Sync a manually edited or quantized MIDI file back into a frame-level JSON
-(such as val.json / val_raw.json) while preserving metadata and guarding
-against beat-alignment mismatches.
+(such as val.json / val_raw.json) while preserving metadata, enforcing a
+clean rest tail, and protecting raw backups.
 
 Uses `mido` directly to parse delta ticks into beats so `music21` cannot
 collapse or shift offsets on long MIDI files.
@@ -10,10 +10,13 @@ import argparse
 import bisect
 import copy
 import json
+import os
+import shutil
 from mido import MidiFile
 
 EPS = 1e-5
-DEFAULT_STEP_BEATS = 0.125  # 32nd-note grid at 120 BPM in 4/4
+DEFAULT_STEP_BEATS = 0.125       # 32nd-note grid at 120 BPM in 4/4
+DEFAULT_TAIL_REST_FRAMES = 32    # Trailing silence frames for clean exporter framing
 
 
 def extract_notes_beats(midi_path):
@@ -24,7 +27,6 @@ def extract_notes_beats(midi_path):
 
     for track in mid.tracks:
         cur_tick = 0
-        # Map midi_note -> list of (start_tick, vel) stacks for overlapping/legato safety
         active = {}
 
         for msg in track:
@@ -42,7 +44,6 @@ def extract_notes_beats(midi_path):
                     end_tick = max(start_tick + 1, cur_tick)
                     notes.append((start_tick / tpb, end_tick / tpb, note_num, vel))
 
-        # Close any unclosed notes at track end
         for note_num, stack in active.items():
             for start_tick, vel in stack:
                 end_tick = max(start_tick + 1, cur_tick)
@@ -52,18 +53,45 @@ def extract_notes_beats(midi_path):
     return notes
 
 
+def _protect_raw_backup(base_json, out_json, allow_raw_output=False):
+    """Prevent overwriting raw JSON inputs and keep an immutable .bak copy."""
+    base_abs = os.path.abspath(base_json)
+    out_abs = os.path.abspath(out_json)
+
+    if out_json.endswith("_raw.json") and not allow_raw_output:
+        raise ValueError(
+            f"Refusing to overwrite raw backup '{out_json}'. "
+            "Write to a synced file (e.g., val.json) or pass --allow-raw-output."
+        )
+
+    if base_json.endswith("_raw.json") and os.path.exists(base_abs):
+        bak_path = f"{base_abs}.bak"
+        if not os.path.exists(bak_path):
+            shutil.copy2(base_abs, bak_path)
+            print(f"Created immutable backup -> {bak_path}")
+
+    if out_abs == base_abs and base_json.endswith("_raw.json") and not allow_raw_output:
+        raise ValueError(f"Output path '{out_json}' matches raw input '{base_json}'.")
+
+
 def val_midi_to_json(
     base_json="val.json",
     edited_midi="val_cleaned.midi",
     out_json="val_cleaned.json",
     step_beats=DEFAULT_STEP_BEATS,
     gap_mode="rest",
+    tail_rest_frames=DEFAULT_TAIL_REST_FRAMES,
+    allow_raw_output=False,
 ):
     """Map note spans from `edited_midi` onto `base_json` frames and save `out_json`."""
     if step_beats <= 0:
         raise ValueError(f"step_beats must be > 0, got {step_beats}")
     if gap_mode not in {"rest", "preserve", "hold"}:
         raise ValueError(f"Unsupported gap_mode: {gap_mode}")
+    if tail_rest_frames < 0:
+        raise ValueError(f"tail_rest_frames must be >= 0, got {tail_rest_frames}")
+
+    _protect_raw_backup(base_json, out_json, allow_raw_output=allow_raw_output)
 
     with open(base_json, "r", encoding="utf-8") as f:
         data = copy.deepcopy(json.load(f))
@@ -114,6 +142,17 @@ def val_midi_to_json(
             fr["midi_note"] = None
             fr["amp_128"] = 0
 
+    if tail_rest_frames > 0 and frames:
+        tail_start = max(0, len(frames) - tail_rest_frames)
+        for idx in range(tail_start, len(frames)):
+            fr = frames[idx]
+            if fr.get("midi_note") is not None:
+                active_frames -= 1
+            if fr.get("midi_note") is not None or int(fr.get("amp_128") or 0) != 0:
+                changed_pitches += 1
+            fr["midi_note"] = None
+            fr["amp_128"] = 0
+
     if frames and (active_frames / len(frames)) < 0.05:
         midi_end = max((n[1] for n in notes), default=0.0)
         json_end = max(
@@ -125,12 +164,16 @@ def val_midi_to_json(
             f"MIDI ends ~{midi_end:.2f} beats vs JSON ~{json_end:.2f} beats."
         )
 
+    out_dir = os.path.dirname(out_json)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
 
     print(
         f"Synced {len(notes)} MIDI notes into {len(frames)} frames "
-        f"({active_frames} active, {changed_pitches} pitch/amp updates, mode={gap_mode}) -> {out_json}"
+        f"({active_frames} active, {changed_pitches} pitch/amp updates, "
+        f"mode={gap_mode}, tail_rest_frames={tail_rest_frames}) -> {out_json}"
     )
 
 
@@ -153,6 +196,17 @@ if __name__ == "__main__":
         default="rest",
         help="How to handle frames outside MIDI note spans (default: rest)",
     )
+    p.add_argument(
+        "--tail-rest-frames",
+        type=int,
+        default=DEFAULT_TAIL_REST_FRAMES,
+        help=f"Force the last N frames to rest (default: {DEFAULT_TAIL_REST_FRAMES})",
+    )
+    p.add_argument(
+        "--allow-raw-output",
+        action="store_true",
+        help="Allow writing to a *_raw.json output path (not recommended)",
+    )
     args = p.parse_args()
     val_midi_to_json(
         base_json=args.base_json,
@@ -160,6 +214,8 @@ if __name__ == "__main__":
         out_json=args.out_json,
         step_beats=args.step_beats,
         gap_mode=args.gap_mode,
+        tail_rest_frames=args.tail_rest_frames,
+        allow_raw_output=args.allow_raw_output,
     )
 
 # !python val_midi_to_json.py --base-json val_raw.json --in-midi val.midi --out-json val.json --gap-mode rest
