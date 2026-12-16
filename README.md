@@ -1,21 +1,29 @@
 # `codeFolio2384-commit-15th-december`
 
-Algorithmic composition scripts in Python (`music21`), real-time audio/DSP and `Gem` audiovisual patches in Pure Data / PlugData, neural sequence modeling pipelines for solo guitar improvisation, and LACM recital/composition works by **Mohammad Shaique Ali**.
+Algorithmic composition scripts in Python (`music21`), sonic-to-spatial parametric architecture and `Gem` audiovisual pipelines (`brickDance`, Pure Data / PlugData, Rhino/Grasshopper, Blender, and Practical-RIFE), neural sequence modeling pipelines for solo guitar improvisation, and LACM recital/composition works by **Md Shaique Ali**.
 
-This portfolio explores how structured musical constraints, formal grammars, real-time signal/data routing, and deep learning generate evolving harmonic, rhythmic, and textural behavior across symbolic, DSP, neural, and live ensemble environments.
+This portfolio explores how structured musical constraints, formal grammars, real-time signal/data routing, parametric geometry, and deep learning generate evolving harmonic, rhythmic, spatial, and textural behavior across symbolic, DSP, CAD/3D, neural, and live ensemble environments.
 
 ## Performance & Recital Playlists
 - **[MMus Thesis Recital](https://youtube.com/playlist?list=PLv7f22l4IHyn6BO_MauHuffgXyFtQnHYX&si=5f8n-Dd5Axfkk3rF)** *(2026 | Live Performance Video | Guitar & Ensemble)* — Master of Music in Guitar Performance thesis recital at the Los Angeles College of Music (LACM).
 - **[Performance Playlist - Advanced Ensemble](https://youtube.com/playlist?list=PLv7f22l4IHykepNaEAEscX0UkgZU8gNF1&si=yz1wqL_-0rjitumz)** *(2025 | 4 Videos (YouTube Playlist) | Guitar & Ensemble)* — Live ensemble performances from LACM.
 
 > **Datasets, Feature JSONs & Trained Weights (Cloudflare R2)**  
-> Frame-level feature JSONs, token datasets, and PyTorch model checkpoints are hosted on Cloudflare R2 (`soloingshaique-files`) and served via a Cloudflare Worker proxy (`https://soloingshaique-files.shaique2384.workers.dev/<object_name>`) with `Last-Modified` and `ETag` headers stripped and `Content-Disposition: attachment` set on responses. See [`soloingShaique_gpt_model/README.md`](soloingShaique_gpt_model/README.md) and [`soloingShaiquegpt_model(UPDATED)/README.md`](soloingShaiquegpt_model(UPDATED)/README.md) for direct download links.  
+> Frame-level feature JSONs, token datasets, and PyTorch model checkpoints are hosted on Cloudflare R2 (`soloingshaique-files`) and served via a Cloudflare Worker proxy (`https://soloingshaique-files.shaique2384.workers.dev/<object_name>`) with `Last-Modified` and `ETag` headers stripped and `Content-Disposition: attachment` set on responses. See [`soloingShaique_gpt_model/README.md`](soloingShaique_gpt_model/README.md) and [`soloingShaique_gpt_model_UPDATED/README.md`](soloingShaique_gpt_model_UPDATED/README.md) for direct download links.  
 > **Privacy Note:** Raw 48 kHz audio stems (`train.wav` and `val.wav`) are **not** hosted on R2 or included in public downloads to protect underlying recordings and royalty rights.
 
 ## Repository Structure
 
-### `soloingShaique_gpt_model/` & `soloingShaiquegpt_model(UPDATED)/`
-Two-stage 48 kHz mono solo guitar feature extraction, GPT-style sequence generation, and real-time DAW solo trading pipeline (see [`soloingShaique_gpt_model/README.md`](soloingShaique_gpt_model/README.md) and [`soloingShaiquegpt_model(UPDATED)/README.md`](soloingShaiquegpt_model(UPDATED)/README.md)):
+### `brickDance/` — Sonic-to-Spatial Parametric Architecture Pipeline
+See [`brickDance/README.md`](brickDance/README.md) for full architecture and benchmark details (*"BRICK-DANCE under a PAPER-SUN!"*, paired with a *Pantheon* (2022)-inspired soundtrack and `paperCaeneus.pd` Gem paper-sky visuals):
+- **`01_pd_stereo_array_sender.pd`** — Pure Data / PlugData stereo-array sender exporting left/right channel buffers via `[tabwrite~]` and `[netsend]` over sockets `9001` and `9003` (128 floats per channel).
+- **`02_pd_to_json_bridge.py`** — Python listener and serializer writing left and right 128-float channel JSON state files for frame-synchronous evaluation.
+- **`03a_gh_pd_to_py_receiver.py`**, **`03b_gh_json_to_geometry.py`**, **`03c_gh_wine_obj_exporter.py`**, & **`04_brickDance_parametric_wall.gh`** — Rhino 9 / Grasshopper (`#! python 3`) dual-channel (`'L'` and `'R'`) vector motion, contour/frame mapping, mesh assembly, and Linux/Wine-compatible `.obj` frame exporter.
+- **`05_blender_frame_updater.py`** & **`brickDance.blender.py`** — Blender `bpy` frame handlers (`frame_change_pre`, `render_init`, `render_pre`) hot-swapping `.obj` geometry onto `wall_frame_0001` while preserving `BrickWall_Mat`, sky/paper visuals, and ground scatter elements for Cycles + NVIDIA OptiX rendering and **Practical-RIFE** (PyTorch/CUDA) frame interpolation.
+- **Companion Artifacts:** [`brickDance_gh_architecture.png`](brickDance/brickDance_gh_architecture.png) and `brickDance-unde_a_paper_sun.*`.
+
+### `soloingShaique_gpt_model/` & `soloingShaique_gpt_model_UPDATED/`
+Two-stage 48 kHz mono solo guitar feature extraction, GPT-style sequence generation, and real-time DAW solo trading pipeline (see [`soloingShaique_gpt_model/README.md`](soloingShaique_gpt_model/README.md) and [`soloingShaique_gpt_model_UPDATED/README.md`](soloingShaique_gpt_model_UPDATED/README.md)):
 - **`solo_stem_to_midi_quantized&unquantized_120BPM.py`** & **`.ipynb`** — Wiener–Khinchin autocorrelation pitch estimation (`freq_hz`, `midi_float`, `midi_note`) and RFFT band amplitude (`pitch_db`, `amp_128`) at a 10 ms hop, supporting both unquantized and 120 BPM grid-quantized output.
 - **`train_melody_generator_from_quantized_midi.py`**, **`.ipynb`**, **`trained_melody_generator_from_quantized_midi.py`**, & **`export_melody_generator_tokens.py`** — Stage 1 quantized melody GPT training, inference, and token export.
 - **`train_unquantized_from_quantized.py`**, **`.ipynb`**, **`trained_unquantized_from_quantized.py`**, & **`export_unquantize_from_quantize_tokens.py`** — Stage 2 expressive timing and dynamics unquantization pipeline.
@@ -30,24 +38,26 @@ See [`python_projects/README.md`](python_projects/README.md) for full details:
 - **`2.aestheticsOfThrift.py`** — L-system composition study in `music21` drawing on Catherine Dee's *"aesthetic of thrift"* in landscape design. Uses context-free and context-sensitive rewrite rules to pair a `C4`–`C7` melody (with 16th-note chromatic embellishments) against strictly diatonic `C`-major four-note closed chord cells in `C2`–`C4` across eight `4/4` measures.
   - Rendered score & audio: [`2.aesthetics_of_thrift-time_from_epoch.pdf`](python_projects/2.aesthetics_of_thrift-time_from_epoch.pdf) | [`2.aesthetics_of_thrift-time_from_epoch.wav`](python_projects/2.aesthetics_of_thrift-time_from_epoch.wav)
 
-### `pure_data_projects/`
+### `pure_data_projects/` & `paperCaeneu-timeFromEpoch/`
 See [`pure_data_projects/README.md`](pure_data_projects/README.md) for full details:
 - **`pantheon57.pd`**, [`pantheon57.pdf`](pure_data_projects/pantheon57.pdf), [`pantheon57.wav`](pure_data_projects/pantheon57.wav), & [`pantheon57.mp4`](pure_data_projects/pantheon57.mp4) — Pure Data / PlugData generative polymeter (`% 5` / `% 14`) and dual-cycle synthesis patch, documentation, and audio/video realizations.
 - **`drumSoloKaspi.pd`**, [`drumSoloKaspi.pdf`](pure_data_projects/drumSoloKaspi.pdf), & [`drumSoloKaspi.mp4`](pure_data_projects/drumSoloKaspi.mp4) — Pure Data / PlugData 16-step modular hybrid sequencer and synthesis/effects patch, paired with 25 drum stem assets (`kick`, `snare`, `toms`, `CL`/`O` hi-hats).
 - **`paperCaeneus.pd`** & [`paperCaeneus.pdf`](pure_data_projects/paperCaeneus.pdf) — Pure Data (`Gem`) audiovisual patch and documentation linking stereo audio playback (`pantheon57.wav`), `metro 120` array/delay sampling, and real-time 3D transformations (`colorRGB`, `scaleXYZ`, `rotateXYZ`, `cube`).
 - **`melody.pd`** & [`soloingCorea.mp4`](pure_data_projects/soloingCorea.mp4) — Pure Data melodic/synthesis patch and companion video realization.
+- **`paperCaeneu-timeFromEpoch/`** — Companion epoch-stamped variation/archive assets for *Paper Caeneus*.
 
-### `LACM Projects/`
-See [`LACM Projects/README.md`](LACM%20Projects/README.md) for full details:
-- **`First Year Recital Charts/`** — Performance charts and rearrangements (*"Litha"*, *"Sitting on Top of the World"*, *"Take Five"*).
-- **`Thesis_Recital_Charts/`** — Seven jazz-fusion charts prepared for my M.Mus. thesis recital (*"500 Miles High"*, *"Birds of Fire"*, *"Proto Cosmos"*, *"Flamenco Sketches"*, *"Nardis"*, *"Everybody's Party"*, *"Bright Size Life"*).
+### `LACM_projects/`
+See [`LACM_projects/README.md`](LACM_projects/README.md) for full details:
+- **`MMus Thesis, Md Shaique Ali.pdf`** — Master of Music thesis document.
+- **`First_Year_Recital_Charts/`** — Performance charts and rearrangements (*"Litha - Chick Corea.pdf"*, *"Sitting on Top Of The World"*, *"Take Five - Dave Brubeck"*).
+- **`Thesis_Recital_Charts/`** — Seven jazz-fusion charts prepared for my M.Mus. thesis recital (*"1. 500_Miles_High shaique Final.pdf"*, *"2. Birds of Fire Final.pdf"*, *"3. Proto Cosmos Lead Sheet.pdf"*, *"4. Flamenco Sketches.pdf"*, *"5. Nardis Final.pdf"*, *"6. Every Body_s Party Final.pdf"*, *"7. Bright Size Life.pdf"*).
 - **`heNamazi_Mitch_Forman_on_piano/`** — Rearrangement lead sheet (`He_Namaji_Lead_Sheet.pdf`), WAV mix (`He_Namaji_rearrange.wav`), and performance video (`heNamzi.mp4`) of Kazi Nazrul Islam's *"He Namaji"*, featuring **Mitchell Forman** on piano.
-- **`voyager2_maidenVoyage_implementation_project/`** — Original 56-measure quartet composition (*Voyager 2 — Event Horizon*, `voyager2.pdf`, `.mp3`, `.mp4`) inspired by Herbie Hancock's *"Maiden Voyage"*.
-- **`String Quartet in F Lydian/`** — Original 16-measure contrapuntal string quartet score (`String Quartet in F Lydian.pdf`, `.musicxml`, `.mp3`).
+- **`voyager2_maidenVoyage_implementation_project/`** — Original 56-measure quartet composition (*Voyager 2 — Event Horizon*, `voyager2.pdf`, `voyager2.mp3`, `voyager2.mp4`) inspired by Herbie Hancock's *"Maiden Voyage"*.
+- **`String_Quartet_in_F_Lydian/`** — Original 16-measure contrapuntal string quartet score (`String_Quartet_in_F_Lydian.pdf`, `.musicxml`, `.mp3`).
 
 ## Tools & Environment
-- **Python & ML / Audio:** `music21`, `NumPy`, `SciPy`, `SoundFile`, `PyTorch`, Jupyter Notebook, MuseScore, REAPER ReaScript
-- **Audio / DSP & Visuals:** Pure Data / PlugData, `Gem`
+- **Python & ML / Audio / Video:** `music21`, `mido`, `NumPy`, `SciPy`, `SoundFile`, `PyTorch`, `Practical-RIFE`, `FFmpeg`, Jupyter Notebook, MuseScore, REAPER ReaScript
+- **Spatial / CAD / 3D & DSP:** Rhino 9 / Grasshopper (via Wine on Linux), Blender (`bpy`, Cycles, OptiX), Pure Data / PlugData, `Gem`
 
 ## License
 Released under the [GNU General Public License v3.0](LICENSE).
