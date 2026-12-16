@@ -202,3 +202,5 @@ if __name__ == "__main__":
     p.add_argument("--out-midi", default="val.midi", help="Output MIDI path")
     args = p.parse_args()
     val_json_to_midi(args.in_json, args.out_midi)
+
+# !python val_json_to_midi.py --in-json val_raw.json --out-midi val.midi
