@@ -28,11 +28,9 @@ See [`brickDance-under_a_paper_sun/README.md`](brickDance-under_a_paper_sun/READ
 
 ### `soloingShaique_gpt_model/` & `soloingShaique_gpt_model_UPDATED/`
 Two-stage 48 kHz mono solo guitar feature extraction, GPT-style sequence generation, and real-time DAW solo trading pipeline (see [`soloingShaique_gpt_model/README.md`](soloingShaique_gpt_model/README.md), [`soloingShaique_gpt_model_UPDATED/README.md`](soloingShaique_gpt_model_UPDATED/README.md), and [Google Drive (`soloingShaique`)](https://drive.google.com/drive/folders/1Bql5U7FHLZCbUVh6wDdh0LZ1XJRRoKCa?usp=sharing)):
-- **`solo_stem_to_midi_quantized&unquantized_120BPM.py`** & **`.ipynb`** — Wiener–Khinchin autocorrelation pitch estimation (`freq_hz`, `midi_float`, `midi_note`) and RFFT band amplitude (`pitch_db`, `amp_128`) at a 10 ms hop, supporting both unquantized and 120 BPM grid-quantized output.
-- **`train_melody_generator_from_quantized_midi.py`**, **`.ipynb`**, **`trained_melody_generator_from_quantized_midi.py`**, & **`export_melody_generator_tokens.py`** — Stage 1 quantized melody GPT (`sdpa_dur_v2`) training, inference, and token export.
-- **`train_unquantized_from_quantized.py`**, **`.ipynb`**, **`trained_unquantized_from_quantized.py`**, & **`export_unquantize_from_quantize_tokens.py`** — Stage 2 expressive timing and dynamics unquantization pipeline.
-- **`json_to_midi.py`**, **`val_midi_to_json.py`**, **`val_json_to_midi.py`**, **`live_solo_watcher.py`**, & **`reaper_trading_trigger.py`** — Real-time inference watcher, JSON/MIDI conversion utilities, validation artifacts (`train.midi`, `val.midi`, `val.json`, `val_raw.json`), and REAPER DAW integration for automated call-and-response solo trading.
-- **`hello.py`** — Environment sanity check script.
+- **`solo_stem_to_midi_quantized&unquantized_120BPM.py`** — Wiener–Khinchin autocorrelation pitch estimation (`freq_hz`, `midi_float`, `midi_note`) and RFFT band amplitude (`pitch_db`, `amp_128`) at a 10 ms hop, supporting both unquantized and 120 BPM grid-quantized output.
+- **`train_melody_generator_from_quantized_midi.py`**, **`trained_melody_generator_from_quantized_midi.py`**, & **`export_melody_generator_tokens.py`** — Stage 1 quantized melody GPT (`sdpa_dur_v2`) training, inference, and token export.
+- **`json_to_midi.py`**, **`val_midi_to_json.py`**, **`val_json_to_midi.py`**, **`live_solo_watcher.py`**, & **`reaper_trading_trigger.py`** — Real-time inference watcher, JSON/MIDI conversion utilities, validation artifacts (`train.midi`, `val.midi`, `(train|val).json`, `(train_raw|val_raw).json`, and REAPER DAW integration for automated call-and-response solo trading.
 
 ### `python_projects/`
 See [`python_projects/README.md`](python_projects/README.md) for full details:
