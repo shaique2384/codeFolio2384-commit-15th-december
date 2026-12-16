@@ -24,9 +24,10 @@ Real-time audio synthesis, polymetric sequencing, spatial effects, and audio-rea
 ### `paperCaeneus` — Audio-Driven 3D Geometry & Spatial Delay (`Gem`)
 - **`paperCaeneus.pd`** — Pure Data (`Gem`) audiovisual patch routing stereo audio playback (`readsf~ 2` loading `pantheon57.wav`), `metro 120` buffer sampling (`tabwrite~` / `snapshot~`), and multi-tap `delay~` lines into scaled control streams driving `colorRGB`, `scaleXYZ`, `rotateXYZ`, and `cube` primitives.
 - **`paperCaeneus.pdf`** — Technical documentation outlining the audio/visual signal flow, control-rate scaling ranges, and `Gem` lifecycle safeguards.
+- **`paperCaeneus.mp4`** — Video realization of the `Gem` audiovisual patch.
 
 ### Additional Patches & Media
-- **`melody.pd`** — object to generate melody for drumSoloKaspi.pd patch.
+- **`melody.pd`** — Object/patch used to generate melody for `drumSoloKaspi.pd`.
 - **`soloingCorea.mp4`** — Video realization accompanying the `1.soloingCorea.py` algorithmic study.
 
 ## Environment & Dependencies
