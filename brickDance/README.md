@@ -43,7 +43,7 @@ Blender Cycles + OptiX + Practical-RIFE Pipeline
 | **03c. Cross-Platform Exporter** | `03c_gh_wine_obj_exporter.py` | `#! python 3` script using Rhino Python modules to export sequential `.obj` meshes (~10 MB each) via Linux/Wine paths. |
 | **04. Tectonic Definition** | `04_brickDance_parametric_wall.gh` | Encapsulates the parametric brick wall geometry, contour/frame logic, and mesh assembly in Grasshopper. |
 | **05. Render & Interpolation Layer** | `05_blender_frame_updater.py` (`brickDance.blender.py`) + `Practical-RIFE` | Uses Blender’s `bpy` module (`frame_change_pre`, `render_init`, `render_pre`) to swap frame meshes onto `wall_frame_0001` in Cycles with NVIDIA OptiX denoising, followed by **Practical-RIFE** (PyTorch/CUDA) frame interpolation. |
-| **Visual & Companion Files** | `brickDance_gh_architecture.png`, `brickDance-unde_a_paper_sun.m...` | Grasshopper canvas schematic and companion piece/score artifact in the `brickDance` directory. |
+| **Video Realization & Architecture Diagram** | [`brickDance-under_a_paper_Sun.mp4`](brickDance-under_a_paper_Sun.mp4), [`brickDance_gh_architecture.png`](brickDance_gh_architecture.png) | Rendered audiovisual work (*BRICK-DANCE under a PAPER-SUN*) and Grasshopper canvas schematic in the `brickDance` directory. |
 
 ## Engineering Highlights & Production Benchmarks
 
@@ -57,4 +57,4 @@ Blender Cycles + OptiX + Practical-RIFE Pipeline
 1. **Audio & Socket Stream:** Run the PlugData patch (`01_pd_stereo_array_sender.pd` / `paperCaeneus.pd` setup) with `[tabwrite~]` and `[netsend]` on ports `9001` and `9003`, paired with `02_pd_to_json_bridge.py` to write the left/right 128-float JSON buffers.
 2. **Grasshopper Geometry Export:** Open `04_brickDance_parametric_wall.gh` in Rhino/Grasshopper (`03a`–`03c` wired for `'L'` and `'R'` channels) to evaluate masonry displacement and export sequential `.obj` frames.
 3. **Blender Cycles + OptiX Render:** Load the scene in Blender, run/register `05_blender_frame_updater.py` (`Alt+P` in Scripting) so `bpy` updates `wall_frame_0001` across frames, and render PNGs with Cycles + OptiX.
-4. **Practical-RIFE Interpolation & Video Assembly:** Run **Practical-RIFE** (PyTorch + CUDA) on the rendered PNG sequence to synthesize in-between frames, then encode the final MP4 with `ffmpeg`. *(Large `.blend`/`.blend1` scene files and raw frame dumps are excluded via `.gitignore`.)*
+4. **Practical-RIFE Interpolation & Video Assembly:** Run **Practical-RIFE** (PyTorch + CUDA) on the rendered PNG sequence to synthesize in-between frames, then encode the final MP4 ([`brickDance-under_a_paper_Sun.mp4`](brickDance-under_a_paper_Sun.mp4)) with `ffmpeg`. *(Large `.blend`/`.blend1` scene files and raw frame dumps are excluded via `.gitignore`.)*
