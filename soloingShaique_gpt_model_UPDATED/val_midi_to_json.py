@@ -1,14 +1,6 @@
-"""
-Reconcile manually refined MIDI (`val_cleaned.midi`) back onto a frame-level
-JSON timeline (`val.json`) while preserving all non-note metadata and frame
-annotations (`val_cleaned.json`).
-
-Why this round-trip exists:
-Pitch-tracked frame streams (`val.json`) can be converted to MIDI (`val.midi`)
-for visual inspection and manual cleanup in a DAW piano roll (e.g., REAPER),
-then projected back onto the original frame grid so downstream models and
-music21 analyses receive curated pitch/velocity values alongside intact
-timing and structural fields.
+"""Sync a manually edited or quantized MIDI file back into a frame-level JSON
+(such as val.json / val_raw.json) while preserving metadata and guarding
+against beat-alignment mismatches.
 """
 
 import argparse
@@ -18,6 +10,7 @@ import json
 from music21 import converter, pitch as m21_pitch
 
 EPS = 1e-5
+DEFAULT_STEP_BEATS = 0.125  # 32nd-note grid at 120 BPM in 4/4
 
 
 def extract_notes_beats(midi_path):
@@ -26,7 +19,8 @@ def extract_notes_beats(midi_path):
     notes = []
 
     for elem in score.recurse().notes:
-        vel = int(max(1, min(127, getattr(elem.volume, "velocity", None) or 80)))
+        raw_vel = getattr(elem.volume, "velocity", None)
+        vel = int(max(1, min(127, raw_vel if raw_vel is not None else 80)))
         start_b = float(elem.offset)
         end_b = start_b + max(0.0, float(elem.quarterLength))
 
@@ -45,8 +39,15 @@ def val_midi_to_json(
     base_json="val.json",
     edited_midi="val_cleaned.midi",
     out_json="val_cleaned.json",
+    step_beats=DEFAULT_STEP_BEATS,
+    gap_mode="rest",
 ):
     """Map note spans from `edited_midi` onto `base_json` frames and save `out_json`."""
+    if step_beats <= 0:
+        raise ValueError(f"step_beats must be > 0, got {step_beats}")
+    if gap_mode not in {"rest", "preserve", "hold"}:
+        raise ValueError(f"Unsupported gap_mode: {gap_mode}")
+
     with open(base_json, "r", encoding="utf-8") as f:
         data = copy.deepcopy(json.load(f))
 
@@ -56,9 +57,10 @@ def val_midi_to_json(
 
     active_frames = 0
     changed_pitches = 0
+    last_matched = None
 
     for idx, fr in enumerate(frames):
-        beat = float(fr.get("beat_120bpm", idx * 0.125))
+        beat = float(fr.get("beat_120bpm", idx * step_beats))
         right_idx = bisect.bisect_right(starts, beat + EPS)
 
         matched = None
@@ -69,25 +71,49 @@ def val_midi_to_json(
                 break
 
         old_pitch = fr.get("midi_note")
+        old_amp = int(fr.get("amp_128") or 0)
+
         if matched is not None:
             new_pitch, new_vel = matched
-            if old_pitch != new_pitch:
+            last_matched = matched
+            if old_pitch != new_pitch or old_amp != new_vel:
                 changed_pitches += 1
             fr["midi_note"] = new_pitch
             fr["amp_128"] = new_vel
             active_frames += 1
-        else:
-            if old_pitch is not None:
+        elif gap_mode == "hold" and last_matched is not None:
+            new_pitch, new_vel = last_matched
+            if old_pitch != new_pitch or old_amp != new_vel:
+                changed_pitches += 1
+            fr["midi_note"] = new_pitch
+            fr["amp_128"] = new_vel
+            active_frames += 1
+        elif gap_mode == "preserve":
+            if old_pitch is not None and old_amp > 0:
+                active_frames += 1
+        else:  # "rest"
+            if old_pitch is not None or old_amp != 0:
                 changed_pitches += 1
             fr["midi_note"] = None
             fr["amp_128"] = 0
+
+    if frames and (active_frames / len(frames)) < 0.05:
+        midi_end = max((n[1] for n in notes), default=0.0)
+        json_end = max(
+            (float(fr.get("beat_120bpm", i * step_beats)) for i, fr in enumerate(frames)),
+            default=0.0,
+        )
+        print(
+            f"WARNING: Low active coverage ({active_frames}/{len(frames)} frames). "
+            f"MIDI ends ~{midi_end:.2f} beats vs JSON ~{json_end:.2f} beats."
+        )
 
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
 
     print(
         f"Synced {len(notes)} MIDI notes into {len(frames)} frames "
-        f"({active_frames} active, {changed_pitches} pitch updates) -> {out_json}"
+        f"({active_frames} active, {changed_pitches} pitch/amp updates, mode={gap_mode}) -> {out_json}"
     )
 
 
@@ -98,7 +124,25 @@ if __name__ == "__main__":
     p.add_argument("--base-json", default="val.json", help="Original frame JSON path")
     p.add_argument("--in-midi", default="val_cleaned.midi", help="Refined MIDI file path")
     p.add_argument("--out-json", default="val_cleaned.json", help="Output JSON file path")
+    p.add_argument(
+        "--step-beats",
+        type=float,
+        default=DEFAULT_STEP_BEATS,
+        help="Fallback beat step when beat_120bpm is absent (default: 0.125)",
+    )
+    p.add_argument(
+        "--gap-mode",
+        choices=["rest", "preserve", "hold"],
+        default="rest",
+        help="How to handle frames outside MIDI note spans (default: rest)",
+    )
     args = p.parse_args()
-    val_midi_to_json(args.base_json, args.in_midi, args.out_json)
+    val_midi_to_json(
+        base_json=args.base_json,
+        edited_midi=args.in_midi,
+        out_json=args.out_json,
+        step_beats=args.step_beats,
+        gap_mode=args.gap_mode,
+    )
 
-# !python val_midi_to_json.py --base-json val.json --in-midi val_cleaned.midi --out-json val_cleaned.json
+# !python val_midi_to_json.py --base-json val_raw.json --in-midi val.midi --out-json val.json --gap-mode rest
