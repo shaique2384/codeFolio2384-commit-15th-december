@@ -38,13 +38,13 @@ See [`python_projects/README.md`](python_projects/README.md) for full details:
 - **`2.aestheticsOfThrift.py`** — L-system composition study in `music21` drawing on Catherine Dee's *"aesthetic of thrift"* in landscape design. Uses context-free and context-sensitive rewrite rules to pair a `C4`–`C7` melody (with 16th-note chromatic embellishments) against strictly diatonic `C`-major four-note closed chord cells in `C2`–`C4` across eight `4/4` measures.
   - Rendered score & audio: [`2.aesthetics_of_thrift-time_from_epoch.pdf`](python_projects/2.aesthetics_of_thrift-time_from_epoch.pdf) | [`2.aesthetics_of_thrift-time_from_epoch.wav`](python_projects/2.aesthetics_of_thrift-time_from_epoch.wav)
 
-### `pure_data_projects/` & `paperCaeneu-timeFromEpoch/`
+### `pure_data_projects/` & `paperCaeneus-timeFromEpoch/`
 See [`pure_data_projects/README.md`](pure_data_projects/README.md) for full details:
 - **`pantheon57.pd`**, [`pantheon57.pdf`](pure_data_projects/pantheon57.pdf), [`pantheon57.wav`](pure_data_projects/pantheon57.wav), & [`pantheon57.mp4`](pure_data_projects/pantheon57.mp4) — Pure Data / PlugData generative polymeter (`% 5` / `% 14`) and dual-cycle synthesis patch, documentation, and audio/video realizations.
 - **`drumSoloKaspi.pd`**, [`drumSoloKaspi.pdf`](pure_data_projects/drumSoloKaspi.pdf), & [`drumSoloKaspi.mp4`](pure_data_projects/drumSoloKaspi.mp4) — Pure Data / PlugData 16-step modular hybrid sequencer and synthesis/effects patch, paired with 25 drum stem assets (`kick`, `snare`, `toms`, `CL`/`O` hi-hats).
 - **`paperCaeneus.pd`** & [`paperCaeneus.pdf`](pure_data_projects/paperCaeneus.pdf) — Pure Data (`Gem`) audiovisual patch and documentation linking stereo audio playback (`pantheon57.wav`), `metro 120` array/delay sampling, and real-time 3D transformations (`colorRGB`, `scaleXYZ`, `rotateXYZ`, `cube`).
 - **`melody.pd`** & [`soloingCorea.mp4`](pure_data_projects/soloingCorea.mp4) — Pure Data melodic/synthesis patch and companion video realization.
-- **`paperCaeneu-timeFromEpoch/`** — Companion epoch-stamped variation/archive assets for *Paper Caeneus*.
+- **`paperCaeneus-timeFromEpoch/`** — Companion epoch-stamped variation/archive assets for *Paper Caeneus*.
 
 ### `LACM_projects/`
 See [`LACM_projects/README.md`](LACM_projects/README.md) for full details:
